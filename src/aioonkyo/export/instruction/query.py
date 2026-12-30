@@ -5,6 +5,7 @@ from ...instruction import (
     ChannelMutingQuery as ChannelMuting,
     DiscoveryQuery as Discovery,
     FLDisplayQuery as FLDisplay,
+    GraphicEQQuery as GraphicEQ,
     HDMIOutputQuery as HDMIOutput,
     InputSourceQuery as InputSource,
     ListeningModeQuery as ListeningMode,

@@ -132,6 +132,30 @@ class ToneStatus(_ToneStatus):
 
 
 @dataclass
+class GraphicEQStatus(_KnownStatus):
+    """Temporary all-channel EQ in dB, from 63 Hz to 16 kHz in octave steps."""
+
+    kind: ClassVar[Kind] = Kind.GRAPHIC_EQ
+    bands_db: tuple[float, ...]
+
+    __match_args__ = ("bands_db",)
+    _regex: ClassVar[re.Pattern[bytes]] = re.compile(rb"(?:000|[+-][0-9A-F]{2}){9}")
+
+    @classmethod
+    def parse(cls, code: Code, parameter: bytes) -> Self:
+        if cls._regex.fullmatch(parameter) is None:
+            raise ValueError("Expected nine three-character graphic EQ bands")
+
+        steps = tuple(int(parameter[i : i + 3], 16) for i in range(0, len(parameter), 3))
+        if any(abs(step) > 24 for step in steps):
+            raise ValueError("Graphic EQ band outside the range of -12 to +12 dB")
+
+        self = cls(code, parameter, tuple(step / 2 for step in steps))
+        self._validate()
+        return self
+
+
+@dataclass
 class _TemperatureStatus(_KnownStatus):
     kind: ClassVar[Kind] = Kind.TEMPERATURE
 
@@ -388,6 +412,7 @@ type ValidStatus = (
     | VolumeStatus
     | TunerPresetStatus
     | ToneStatus
+    | GraphicEQStatus
     | TemperatureStatus
     | ChannelMutingStatus
     | AudioInformationStatus
