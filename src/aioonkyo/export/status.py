@@ -5,6 +5,7 @@ from ..status import (
     ChannelMutingStatus as ChannelMuting,
     DiscoveryStatus as Discovery,
     FLDisplayStatus as FLDisplay,
+    GraphicEQStatus as GraphicEQ,
     HDMIOutputStatus as HDMIOutput,
     InputSourceStatus as InputSource,
     KnownStatus as Known,

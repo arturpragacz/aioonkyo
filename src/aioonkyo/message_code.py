@@ -37,6 +37,7 @@ class Kind(Enum):
     TEMPERATURE = auto()
     TV_OPERATION = auto()
     DISCOVERY = auto()
+    GRAPHIC_EQ = auto()
 
     def __repr__(self) -> str:
         return str(self)
@@ -110,6 +111,8 @@ class Code(CodeBase):
     TFR = Kind.TONE, Zone.MAIN
     ZTN = Kind.TONE, Zone.ZONE2
     TN3 = Kind.TONE, Zone.ZONE3
+    # TEMPORARY ALL-CHANNEL GRAPHIC EQ
+    ACE = Kind.GRAPHIC_EQ, Zone.MAIN
     # INPUT SOURCE
     SLI = Kind.INPUT_SOURCE, Zone.MAIN
     SLZ = Kind.INPUT_SOURCE, Zone.ZONE2

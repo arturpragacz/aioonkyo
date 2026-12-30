@@ -74,6 +74,11 @@ class ToneQuery(_Query):
 
 
 @dataclass
+class GraphicEQQuery(_MainZoneInstructionMixin, _Query):
+    kind: ClassVar[Kind] = Kind.GRAPHIC_EQ
+
+
+@dataclass
 class InputSourceQuery(_Query):
     kind: ClassVar[Kind] = Kind.INPUT_SOURCE
 
@@ -268,12 +273,34 @@ class ChannelMutingCommand(_ChannelMutingCommand):
     Param: TypeAlias = MutingParam
 
 
+@dataclass(kw_only=True)
+class GraphicEQCommand(_MainZoneInstructionMixin, _Instruction):
+    """Set all nine temporary EQ bands together, in ascending frequency order."""
+
+    kind: ClassVar[Kind] = Kind.GRAPHIC_EQ
+    bands_db: tuple[float, ...]
+    parameter: bytes = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.bands_db, tuple) or len(self.bands_db) != 9:
+            raise ValueError("Expected a tuple of nine graphic EQ bands")
+        if any(
+            type(db) not in {float, int} or not -12 <= db <= 12 or db % 0.5 for db in self.bands_db
+        ):
+            raise ValueError("Graphic EQ bands must be -12 to +12 dB in 0.5 dB steps")
+        self.parameter = "".join(
+            f"{int(db * 2):+03X}" if db else "000" for db in self.bands_db
+        ).encode("ascii")
+        self._validate()
+
+
 type KnownQuery = (
     PowerQuery
     | MutingQuery
     | ChannelMutingQuery
     | VolumeQuery
     | ToneQuery
+    | GraphicEQQuery
     | InputSourceQuery
     | ListeningModeQuery
     | HDMIOutputQuery
@@ -295,6 +322,7 @@ type KnownCommand = (
     | VolumeCommand
     | TunerPresetCommand
     | ToneCommand
+    | GraphicEQCommand
     | ChannelMutingCommand
 )
 
