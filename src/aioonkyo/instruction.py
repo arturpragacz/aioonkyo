@@ -54,6 +54,11 @@ class PowerQuery(_Query):
 
 
 @dataclass
+class SleepTimerQuery(_MainZoneInstructionMixin, _Query):
+    kind: ClassVar[Kind] = Kind.SLEEP_TIMER
+
+
+@dataclass
 class MutingQuery(_Query):
     kind: ClassVar[Kind] = Kind.MUTING
 
@@ -134,6 +139,19 @@ class _ParamCommand[ParamT: ParamEnum](_Instruction):
 class PowerCommand(_ParamCommand[PowerParam]):
     kind: ClassVar[Kind] = Kind.POWER
     Param: TypeAlias = PowerParam
+
+
+@dataclass(kw_only=True)
+class SleepTimerCommand(_MainZoneInstructionMixin, _Instruction):
+    kind: ClassVar[Kind] = Kind.SLEEP_TIMER
+    minutes: int
+    parameter: bytes = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if type(self.minutes) is not int or self.minutes not in {0, 30, 60, 90}:
+            raise ValueError("Choose a sleep timer of 0, 30, 60 or 90 minutes")
+        self.parameter = f"{self.minutes:02X}".encode("ascii") if self.minutes else b"OFF"
+        self._validate()
 
 
 class MutingCommand(_ParamCommand[MutingParam]):
@@ -270,6 +288,7 @@ class ChannelMutingCommand(_ChannelMutingCommand):
 
 type KnownQuery = (
     PowerQuery
+    | SleepTimerQuery
     | MutingQuery
     | ChannelMutingQuery
     | VolumeQuery
@@ -287,6 +306,7 @@ type KnownQuery = (
 
 type KnownCommand = (
     PowerCommand
+    | SleepTimerCommand
     | MutingCommand
     | InputSourceCommand
     | ListeningModeCommand

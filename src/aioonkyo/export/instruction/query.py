@@ -10,6 +10,7 @@ from ...instruction import (
     ListeningModeQuery as ListeningMode,
     MutingQuery as Muting,
     PowerQuery as Power,
+    SleepTimerQuery as SleepTimer,
     TemperatureQuery as Temperature,
     ToneQuery as Tone,
     TunerPresetQuery as TunerPreset,

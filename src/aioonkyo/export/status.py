@@ -13,6 +13,7 @@ from ..status import (
     NotAvailableStatus as NotAvailable,
     PowerStatus as Power,
     RawStatus as Raw,
+    SleepTimerStatus as SleepTimer,
     Status as Status,
     TemperatureStatus as Temperature,
     ToneStatus as Tone,
