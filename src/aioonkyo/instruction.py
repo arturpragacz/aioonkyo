@@ -1,7 +1,7 @@
 """Instruction messages."""
 
 from dataclasses import dataclass, field
-from typing import ClassVar, TypeAlias, Unpack
+from typing import ClassVar, Literal, TypeAlias, Unpack
 
 from .message import CheckParamZonesMixin, KnownMessage, RawMessage, ValidateKwargs
 from .message_code import Kind, Zone
@@ -61,6 +61,16 @@ class MutingQuery(_Query):
 @dataclass
 class ChannelMutingQuery(_MainZoneInstructionMixin, _Query):
     kind: ClassVar[Kind] = Kind.CHANNEL_MUTING
+
+
+@dataclass
+class DialogLevelQuery(_MainZoneInstructionMixin, _Query):
+    kind: ClassVar[Kind] = Kind.DIALOG_LEVEL
+
+
+@dataclass
+class SubwooferLevelQuery(_MainZoneInstructionMixin, _Query):
+    kind: ClassVar[Kind] = Kind.SUBWOOFER_LEVEL
 
 
 @dataclass
@@ -173,6 +183,32 @@ class TVOperationCommand(_TVOperationCommand):
     Param: TypeAlias = TVOperationParam
 
 
+@dataclass(kw_only=True)
+class DialogLevelCommand(_MainZoneInstructionMixin, _Instruction):
+    kind: ClassVar[Kind] = Kind.DIALOG_LEVEL
+    level: int
+    parameter: bytes = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if type(self.level) is not int or not 0 <= self.level <= 5:
+            raise ValueError("Dialog level must be an integer from 0 to 5")
+        self.parameter = f"{self.level:02X}".encode("ascii")
+        self._validate()
+
+
+@dataclass(kw_only=True)
+class SubwooferStepCommand(_MainZoneInstructionMixin, _Instruction):
+    kind: ClassVar[Kind] = Kind.SUBWOOFER_LEVEL
+    direction: Literal["up", "down"]
+    parameter: bytes = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.direction, str) or self.direction not in {"up", "down"}:
+            raise ValueError("Expected up or down")
+        self.parameter = b"UP" if self.direction == "up" else b"DOWN"
+        self._validate()
+
+
 @dataclass
 class _VolumeCommand(_Instruction):
     kind: ClassVar[Kind] = Kind.VOLUME
@@ -272,6 +308,8 @@ type KnownQuery = (
     PowerQuery
     | MutingQuery
     | ChannelMutingQuery
+    | DialogLevelQuery
+    | SubwooferLevelQuery
     | VolumeQuery
     | ToneQuery
     | InputSourceQuery
@@ -292,6 +330,8 @@ type KnownCommand = (
     | ListeningModeCommand
     | HDMIOutputCommand
     | TVOperationCommand
+    | DialogLevelCommand
+    | SubwooferStepCommand
     | VolumeCommand
     | TunerPresetCommand
     | ToneCommand

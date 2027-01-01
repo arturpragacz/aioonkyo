@@ -37,6 +37,8 @@ class Kind(Enum):
     TEMPERATURE = auto()
     TV_OPERATION = auto()
     DISCOVERY = auto()
+    DIALOG_LEVEL = auto()
+    SUBWOOFER_LEVEL = auto()
 
     def __repr__(self) -> str:
         return str(self)
@@ -101,6 +103,10 @@ class Code(CodeBase):
     MT4 = Kind.MUTING, Zone.ZONE4
     # CHANNEL MUTING
     CMT = Kind.CHANNEL_MUTING, Zone.MAIN
+    # DIALOG ENHANCEMENT
+    VOC = Kind.DIALOG_LEVEL, Zone.MAIN
+    # SUBWOOFER TRIM
+    SWL = Kind.SUBWOOFER_LEVEL, Zone.MAIN
     # VOLUME
     MVL = Kind.VOLUME, Zone.MAIN
     ZVL = Kind.VOLUME, Zone.ZONE2
