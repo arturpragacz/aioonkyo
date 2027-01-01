@@ -53,6 +53,28 @@ class PowerStatus(_ParamStatus[PowerParam]):
     Param: TypeAlias = PowerParam
 
 
+@dataclass
+class SleepTimerStatus(_KnownStatus):
+    """Remaining minutes, with zero representing an inactive timer."""
+
+    kind: ClassVar[Kind] = Kind.SLEEP_TIMER
+    minutes: int
+
+    __match_args__ = ("minutes",)
+
+    @classmethod
+    def parse(cls, code: Code, parameter: bytes) -> Self:
+        if parameter == b"OFF":
+            minutes = 0
+        elif re.fullmatch(rb"[0-9A-F]{2}", parameter) and int(parameter, 16) <= 90:
+            minutes = int(parameter, 16)
+        else:
+            raise ValueError("Invalid sleep timer reply")
+        self = cls(code, parameter, minutes)
+        self._validate()
+        return self
+
+
 class MutingStatus(_ParamStatus[MutingParam]):
     kind: ClassVar[Kind] = Kind.MUTING
     Param: TypeAlias = MutingParam
@@ -381,6 +403,7 @@ class NotAvailableStatus(_KnownStatus):
 
 type ValidStatus = (
     PowerStatus
+    | SleepTimerStatus
     | MutingStatus
     | InputSourceStatus
     | ListeningModeStatus

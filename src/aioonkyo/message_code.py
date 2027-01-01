@@ -37,6 +37,7 @@ class Kind(Enum):
     TEMPERATURE = auto()
     TV_OPERATION = auto()
     DISCOVERY = auto()
+    SLEEP_TIMER = auto()
 
     def __repr__(self) -> str:
         return str(self)
@@ -94,6 +95,8 @@ class Code(CodeBase):
     ZPW = Kind.POWER, Zone.ZONE2
     PW3 = Kind.POWER, Zone.ZONE3
     PW4 = Kind.POWER, Zone.ZONE4
+    # SLEEP TIMER
+    SLP = Kind.SLEEP_TIMER, Zone.MAIN
     # MUTING
     AMT = Kind.MUTING, Zone.MAIN
     ZMT = Kind.MUTING, Zone.ZONE2
