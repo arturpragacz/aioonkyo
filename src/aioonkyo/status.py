@@ -90,6 +90,45 @@ class _NumericStatus(_KnownStatus):
         return self
 
 
+@dataclass
+class DialogLevelStatus(_KnownStatus):
+    """Dialog enhancement level, including zero for off."""
+
+    kind: ClassVar[Kind] = Kind.DIALOG_LEVEL
+    level: int
+
+    __match_args__ = ("level",)
+
+    @classmethod
+    def parse(cls, code: Code, parameter: bytes) -> Self:
+        if not re.fullmatch(rb"0[0-5]", parameter):
+            raise ValueError("Invalid dialog level reply")
+        self = cls(code, parameter, int(parameter, 16))
+        self._validate()
+        return self
+
+
+@dataclass
+class SubwooferLevelStatus(_KnownStatus):
+    """Subwoofer trim in signed half-decibel steps."""
+
+    kind: ClassVar[Kind] = Kind.SUBWOOFER_LEVEL
+    steps: int
+
+    __match_args__ = ("steps",)
+
+    @classmethod
+    def parse(cls, code: Code, parameter: bytes) -> Self:
+        if not re.fullmatch(rb"000|[+-][0-9A-F]{2}", parameter):
+            raise ValueError("Invalid subwoofer trim reply")
+        steps = int(parameter, 16)
+        if not -30 <= steps <= 24:
+            raise ValueError("Subwoofer trim outside the range of -15 to +12 dB")
+        self = cls(code, parameter, steps)
+        self._validate()
+        return self
+
+
 class VolumeStatus(_NumericStatus):
     kind: ClassVar[Kind] = Kind.VOLUME
     Param: TypeAlias = VolumeParamNumeric
@@ -385,6 +424,8 @@ type ValidStatus = (
     | InputSourceStatus
     | ListeningModeStatus
     | HDMIOutputStatus
+    | DialogLevelStatus
+    | SubwooferLevelStatus
     | VolumeStatus
     | TunerPresetStatus
     | ToneStatus

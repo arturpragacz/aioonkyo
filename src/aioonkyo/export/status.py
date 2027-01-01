@@ -3,6 +3,7 @@
 from ..status import (
     AudioInformationStatus as AudioInformation,
     ChannelMutingStatus as ChannelMuting,
+    DialogLevelStatus as DialogLevel,
     DiscoveryStatus as Discovery,
     FLDisplayStatus as FLDisplay,
     HDMIOutputStatus as HDMIOutput,
@@ -14,6 +15,7 @@ from ..status import (
     PowerStatus as Power,
     RawStatus as Raw,
     Status as Status,
+    SubwooferLevelStatus as SubwooferLevel,
     TemperatureStatus as Temperature,
     ToneStatus as Tone,
     TunerPresetStatus as TunerPreset,
